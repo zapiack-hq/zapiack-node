@@ -1,0 +1,65 @@
+{
+  "name": "@zapiack/node",
+  "version": "0.1.0",
+  "description": "The official Zapiack SDK for Node.js: email, SMS and push notifications from one client.",
+  "license": "MIT",
+  "author": "Zapiack <support@zapiack.com>",
+  "homepage": "https://docs.zapiack.com/introduction",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zapiack-hq/zapiack-node.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zapiack-hq/zapiack-node/issues"
+  },
+  "keywords": [
+    "zapiack",
+    "email",
+    "sms",
+    "push",
+    "notifications",
+    "sdk"
+  ],
+  "type": "commonjs",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "tsup": "^9.0.0",
+    "typescript": "~5.9.0",
+    "vitest": "^5.0.5"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
