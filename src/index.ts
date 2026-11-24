@@ -11,6 +11,10 @@ export type {
   CreatePushAppParams, ListDevicesParams, PushApp, PushCredential, PushMessageMetrics, PushMetricsOverview, PushMetricsParams, PushReachable, PushRetryResult, PushSegment, PushSegmentMember, PushStyle, PushWebhookEndpoint, PushWebhookEventName, PushAction, PushDelivery, PushDevice, PushFunnel, PushLink, PushMessage, PushOptions, PushPlatform, PushTarget,
   PushTracking, SendPushParams, SendPushResult,
 } from './resources/push';
+export type {
+  CallEndReason, CallInvitee, CallInviteState, CallMediaKind, CallParticipant, CallRecord, CallRole, CallRoom, CallRoomMode, CallState, CallToken, CallTokenParams, CallWebhook, CallWebhookEvent, CreateRoomParams, ListRoomsParams, StartCallParams, StartCallResult,
+} from './resources/calls';
+export type { RealtimeAction, RealtimeMessage, RealtimePublishParams, RealtimePublishResult, RealtimeTokenParams } from './resources/realtime';
 export type { SendSmsParams, SendSmsResult } from './resources/sms';
 export type { PushWebhookEvent, VerifyOptions, WebhookPayload } from './resources/webhooks';
 export type { UploadFile } from './resources/base';

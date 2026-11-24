@@ -96,6 +96,27 @@ after it has started going out.
 
 Device-side registration and click tracking are done by the client SDKs inside your app.
 
+## Realtime and Calls
+
+Your server mints tokens and starts calls; the app holds only the token.
+
+```ts
+// A token for the Realtime SDK in your app
+const { token } = await zapiack.realtime.token({ userId: 'ada', capabilities: { 'chat:*': ['subscribe', 'publish', 'presence'] } });
+
+// Send a message into a channel from your server, and keep it in history
+await zapiack.realtime.publish('orders:1042', { event: 'shipped', data: { eta: '2 days' }, persist: true });
+
+// Ring two people. Everyone who answers joins the same room.
+const call = await zapiack.calls.start({ caller: 'ada', callees: ['bola', 'lee'], mediaKind: 'video' });
+
+// Or make a room yourself and give each person a token
+const room = await zapiack.calls.createRoom({ name: 'Standup', mode: 'group' });
+const join = await zapiack.calls.token({ roomId: room.id, identity: 'ada', role: 'host' });
+```
+
+The API key needs the `realtime` or `calls` scope (or no scopes at all).
+
 ## Webhooks
 
 Pass the **raw** request body, the `Zapiack-Signature` header and your endpoint's signing secret:

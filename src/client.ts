@@ -1,7 +1,9 @@
 import { ZapiackConfigError } from './errors';
 import { HttpClient } from './http';
+import { Calls } from './resources/calls';
 import { Email } from './resources/email';
 import { Push } from './resources/push';
+import { Realtime } from './resources/realtime';
 import { Sms } from './resources/sms';
 import { Webhooks } from './resources/webhooks';
 import { Whatsapp } from './resources/whatsapp';
@@ -35,6 +37,8 @@ export class Zapiack {
   readonly sms: Sms;
   readonly whatsapp: Whatsapp;
   readonly push: Push;
+  readonly realtime: Realtime;
+  readonly calls: Calls;
   readonly webhooks: Webhooks;
 
   constructor(apiKeyOrOptions?: string | ZapiackOptions, maybeOptions: ZapiackOptions = {}) {
@@ -63,6 +67,8 @@ export class Zapiack {
     this.sms = new Sms(http);
     this.whatsapp = new Whatsapp(http);
     this.push = new Push(http);
+    this.realtime = new Realtime(http);
+    this.calls = new Calls(http);
     this.webhooks = new Webhooks();
   }
 }
