@@ -173,6 +173,13 @@ describe('errors', () => {
     expect((await failing(422, { message: 'x', error: 'no_credentials' })).code).toBe('no_credentials');
   });
 
+  it('tell a RTC pilot refusal apart from other 403s', async () => {
+    const e = await failing(403, { statusCode: 403, code: 'CALLS_PILOT_ACCESS_REQUIRED', error: 'CALLS_PILOT_ACCESS_REQUIRED', message: 'RTC is in pilot beta.' });
+    expect(e.status).toBe(403);
+    expect(e.code).toBe('calls_pilot_access_required');
+    expect((await failing(403, { message: 'No', error: 'Forbidden' })).code).toBe('permission_denied');
+  });
+
   it('read the API\'s list of problems when it sends one', async () => {
     const error = await failing(400, { message: 'The push is not valid', errors: ['title is required', 'body is required'] });
     expect(error.message).toBe('The push is not valid');

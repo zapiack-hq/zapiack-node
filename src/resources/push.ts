@@ -38,6 +38,8 @@ export interface PushOptions {
   collapseKey?: string;
   badge?: number;
   sound?: string;
+  /** For things that cannot wait: drops down on Android and breaks through Focus on iPhone. */
+  urgent?: boolean;
 }
 
 export interface PushTracking {
@@ -62,8 +64,14 @@ export interface PushStyle {
 
 export interface SendPushParams {
   target: PushTarget;
-  title: string;
-  body: string;
+  /** A published template, designed in the dashboard or with `push.templates`. It supplies the title, body and look. */
+  templateId?: string;
+  /** Values for the template's `{{variables}}`. */
+  variables?: Record<string, string | number | boolean>;
+  /** Required unless `templateId` is given, which must not be combined with it. */
+  title?: string;
+  /** Required unless `templateId` is given. */
+  body?: string;
   data?: Record<string, string | number | boolean>;
   link?: PushLink;
   /** A picture to show with the notification. An https address. */
@@ -278,6 +286,149 @@ function sendBody(params: SendPushParams): Dict {
   return { ...rest, ...(scheduledAt ? { scheduledAt: scheduledAt instanceof Date ? scheduledAt.toISOString() : scheduledAt } : {}), ...(appId ? { appId } : {}) };
 }
 
+/**
+ * How a notification looks. Write `{{variableName}}` wherever the content changes from send to send.
+ * Give each element a place with `at` on a 24-column grid (rows are 8 points) to control the layout and styling; without it
+ * each phone shows its standard notification. Up to 24 elements, with 6 buttons on the grid (3 without). Colours are #RRGGBB, pictures are https addresses
+ * (`push.images.upload` gives you one), and a link is https or a deep link in a scheme registered on your push app.
+ */
+export interface PushDesign {
+  version: 1;
+  /** The notification's background, as #RRGGBB. */
+  background?: string;
+  /** Opened when the notification is tapped. */
+  link?: string;
+  /** Only when browsers should open something other than `link`. */
+  webLink?: string;
+  elements: PushDesignElement[];
+}
+
+export interface PushTextLook {
+  /** 10 to 32. */
+  size?: number;
+  color?: string;
+  weight?: 'regular' | 'medium' | 'bold';
+  align?: 'left' | 'center' | 'right';
+}
+
+export type PushButtonIcon = 'phone' | 'phone-off' | 'mic' | 'chat' | 'clock' | 'check' | 'close' | 'play' | 'cart' | 'bell' | 'heart' | 'star';
+
+export interface PushButtonTargets {
+  /** Only when browsers should open something other than `link`. */
+  webLink?: string;
+  /** Leaves the button out when its label comes out empty, which makes its variables optional. */
+  hideIfEmpty?: boolean;
+  /** Recorded when it is tapped. */
+  event?: string;
+}
+
+/** One part of a design. `id` is yours: 1 to 32 letters, digits, - or _, unique within the design. */
+export type PushDesignElement = { id: string; hidden?: boolean; at?: { x: number; y: number; w: number; h: number } } & (
+  | ({ type: 'title'; text: string } & PushTextLook)
+  | ({ type: 'body'; text: string } & PushTextLook)
+  /** Any further line of writing. */
+  | ({ type: 'text'; text: string } & PushTextLook)
+  /** A small picture beside the text. */
+  | { type: 'image'; url: string; shape?: 'square' | 'rounded' | 'circle' }
+  /** A large picture shown when the notification is opened out. */
+  | { type: 'bigPicture'; url: string; shape?: 'square' | 'rounded' | 'circle' }
+  | ({
+      type: 'button';
+      /** 1 to 50 characters. */
+      label: string;
+      /** Empty to open the notification's own link. */
+      link: string;
+      tone?: 'primary' | 'secondary';
+      icon?: PushButtonIcon;
+      /** Your own icon in place of a built-in one: the https address of a square PNG. */
+      iconUrl?: string;
+      /** A darker lower edge on a round button. */
+      raised?: boolean;
+      /** `circle` is a round button showing only its icon. */
+      shape?: 'pill' | 'circle';
+      /** Button colours show in Zapiack's own rendering; a phone picks the colours of its own action buttons. */
+      fill?: string;
+      textColor?: string;
+      border?: string;
+      radius?: number;
+    } & PushButtonTargets)
+  | ({ type: 'quickReply'; label: string; link?: string } & PushButtonTargets)
+  | { type: 'badge'; text: string; color?: string }
+  | { type: 'progress'; /** 2 to 6 step names. */ steps: string[]; /** The step reached, such as `{{step}}`. */ current: string; color?: string }
+  | { type: 'counter'; value: string; label: string; color?: string }
+  | { type: 'date'; value: string; style: 'short' | 'long' | 'relative' }
+  | {
+      type: 'timer';
+      mode: 'fixed' | 'perUser' | 'evergreen';
+      /** The date it counts down to for `fixed`; a number of minutes otherwise. */
+      source: string;
+      format: 'hmmss' | 'mmss' | 'dhm';
+      look?: 'text' | 'pills';
+      tick: boolean;
+      /** 12 to 64. */
+      size: number;
+      weight: 'regular' | 'medium' | 'bold';
+      color: string;
+      label: string;
+      onEnd: 'expired' | 'hide' | 'keep';
+      expiredText: string;
+    }
+  /** An effect over the whole card. */
+  | { type: 'animation'; effect: 'shine' | 'glow' | 'sparkle' | 'confetti' }
+);
+
+export interface PushTemplate {
+  id: string;
+  name: string;
+  description: string | null;
+  status: 'draft' | 'published';
+  design: PushDesign;
+  /** What a send with this template has to fill in. */
+  variables: Array<{ name: string; type: 'string' | 'number' | 'date' | 'url'; optional?: boolean }>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+class Templates extends Resource {
+  /** The design format as the API checks it today: element types, fields, limits and an example. */
+  guide(options?: RequestOptions): Promise<Dict> {
+    return this.http.request({ method: 'GET', path: 'push/templates/guide' }, options);
+  }
+
+  list(params: { search?: string; status?: 'draft' | 'published' } = {}, options?: RequestOptions): Promise<{ items: PushTemplate[]; counts: Dict }> {
+    return this.http.request({ method: 'GET', path: 'push/templates', query: params }, options);
+  }
+
+  get(id: string, options?: RequestOptions): Promise<PushTemplate> {
+    return this.http.request({ method: 'GET', path: `push/templates/${encodeURIComponent(id)}` }, options);
+  }
+
+  /**
+   * Makes a template, which appears in the dashboard and is sent with `push.send({ templateId, variables, target })`.
+   * Saved as a draft to review there, unless `publish` is true. Names are unique: use `list({ search })` and `update` for one
+   * that already exists.
+   */
+  create(params: { name: string; description?: string; design: PushDesign; publish?: boolean }, options?: RequestOptions): Promise<PushTemplate> {
+    return this.http.request({ method: 'POST', path: 'push/templates', body: params }, options);
+  }
+
+  update(id: string, params: { name?: string; description?: string | null; design?: PushDesign }, options?: RequestOptions): Promise<PushTemplate> {
+    return this.http.request({ method: 'PATCH', path: `push/templates/${encodeURIComponent(id)}`, body: params }, options);
+  }
+
+  publish(id: string, options?: RequestOptions): Promise<PushTemplate> {
+    return this.http.request({ method: 'POST', path: `push/templates/${encodeURIComponent(id)}/publish` }, options);
+  }
+
+  unpublish(id: string, options?: RequestOptions): Promise<PushTemplate> {
+    return this.http.request({ method: 'POST', path: `push/templates/${encodeURIComponent(id)}/unpublish` }, options);
+  }
+
+  remove(id: string, options?: RequestOptions): Promise<{ id: string; deleted: true }> {
+    return this.http.request({ method: 'DELETE', path: `push/templates/${encodeURIComponent(id)}` }, options);
+  }
+}
+
 class Messages extends Resource {
   get(id: string, options?: RequestOptions): Promise<PushMessage> {
     return this.http.request({ method: 'GET', path: `push/messages/${encodeURIComponent(id)}` }, options);
@@ -482,6 +633,7 @@ export class Push extends Resource {
   readonly messages = new Messages(this.http);
   readonly devices = new Devices(this.http);
   readonly segments = new Segments(this.http);
+  readonly templates = new Templates(this.http);
   readonly apps = new Apps(this.http);
   readonly webhooks = new Webhooks(this.http);
   readonly images = new Images(this.http);

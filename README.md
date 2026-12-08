@@ -96,7 +96,40 @@ after it has started going out.
 
 Device-side registration and click tracking are done by the client SDKs inside your app.
 
+### Push templates
+
+Design once, in the dashboard or from code, then send with the id:
+
+```ts
+await zapiack.push.send({
+  templateId: process.env.ORDER_PUSH_TEMPLATE_ID!,
+  variables: { name: 'Ada', orderId: '1042' },
+  target: { externalUserIds: ['user_123'] },
+});
+```
+
+Your code can design them too. The `PushDesign` type describes every part:
+
+```ts
+const template = await zapiack.push.templates.create({
+  name: 'Order shipped',
+  design: {
+    version: 1,
+    background: '#111113',
+    elements: [
+      { id: 'title', type: 'title', text: 'On its way, {{name}}' },
+      { id: 'body', type: 'body', text: 'Order {{orderId}} has shipped' },
+      { id: 'track', type: 'button', label: 'Track order', link: 'https://myshop.com/orders/{{orderId}}' },
+    ],
+  },
+});
+```
+
+It appears in the dashboard as a draft; publish it there, or pass `publish: true`.
+
 ## Realtime and Calls
+
+> **Pilot beta.** RTC is in pilot beta, so your account needs access first: request it in the Zapiack dashboard under **RTC**. Until you are approved, creating a room, starting a call or minting a token fails with HTTP 403 and the error code `calls_pilot_access_required`.
 
 Your server mints tokens and starts calls; the app holds only the token.
 
