@@ -8,7 +8,7 @@ export type { PageList, PageMeta } from './pagination';
 export type {
   Contact, CreateContactParams, EmailAttachment, EmailStatus, ListContactsParams, SendEmailBatchResult, SendEmailParams, SendEmailResult, EmailSegment } from './resources/email';
 export type {
-  CreatePushAppParams, ListDevicesParams, PushApp, PushCredential, PushMessageMetrics, PushMetricsOverview, PushMetricsParams, PushReachable, PushRetryResult, PushSegment, PushSegmentMember, PushStyle, PushButtonIcon, PushButtonTargets, PushTextLook, PushDesign, PushDesignElement, PushTemplate, PushWebhookEndpoint, PushWebhookEventName, PushAction, PushDelivery, PushDevice, PushFunnel, PushLink, PushMessage, PushOptions, PushPlatform, PushTarget,
+  CreatePushAppParams, ListDevicesParams, PushApp, PushCredential, PushMessageMetrics, PushMetricsOverview, PushMetricsParams, PushReachable, PushRetryResult, PushSegment, PushSegmentMember, CreateEmbedSessionParams, PushStyle, PushButtonIcon, PushButtonTargets, PushTextLook, PushDesign, PushDesignElement, PushTemplate, PushWebhookEndpoint, PushWebhookEventName, PushAction, PushDelivery, PushDevice, PushFunnel, PushLink, PushMessage, PushOptions, PushPlatform, PushTarget,
   PushTracking, SendPushParams, SendPushResult,
 } from './resources/push';
 export type {

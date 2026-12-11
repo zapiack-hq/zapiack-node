@@ -2,6 +2,10 @@
 
 All notable changes to @zapiack/node are listed here. Versions follow [semantic versioning](https://semver.org).
 
+## 0.4.0
+
+- `push.embed.createSession()`: show your push templates, with previews, inside your own product.
+
 ## 0.3.0
 
 - Send a push with a template: `push.send({ templateId, variables, target })`. `title` and `body` are no longer required when `templateId` is given.

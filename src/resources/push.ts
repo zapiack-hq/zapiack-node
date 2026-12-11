@@ -429,6 +429,29 @@ class Templates extends Resource {
   }
 }
 
+export interface CreateEmbedSessionParams {
+  /** What the person may do besides look. */
+  allow?: Array<'edit' | 'send'>;
+  /** Only these templates. Leave out for all of the project's. */
+  templateIds?: string[];
+  /** Who a send goes to. Leave out to let the person type user ids (up to 100). */
+  target?: PushTarget;
+  /** Values you fix, which the person sees and cannot change. */
+  variables?: Record<string, string | number | boolean>;
+  /** Your page's origin, to be told with `postMessage` when something is sent or saved. */
+  origin?: string;
+  /** 60 to 3600. Defaults to 1800. */
+  expiresInSeconds?: number;
+  appId?: string;
+}
+
+class Embed extends Resource {
+  /** A short-lived link that shows your push templates inside your own product. Put `url` in an iframe. Call from your server. */
+  createSession(params: CreateEmbedSessionParams = {}, options?: RequestOptions): Promise<{ url: string; token: string; expiresAt: string }> {
+    return this.http.request({ method: 'POST', path: 'push/embed/sessions', body: params }, options);
+  }
+}
+
 class Messages extends Resource {
   get(id: string, options?: RequestOptions): Promise<PushMessage> {
     return this.http.request({ method: 'GET', path: `push/messages/${encodeURIComponent(id)}` }, options);
@@ -634,6 +657,7 @@ export class Push extends Resource {
   readonly devices = new Devices(this.http);
   readonly segments = new Segments(this.http);
   readonly templates = new Templates(this.http);
+  readonly embed = new Embed(this.http);
   readonly apps = new Apps(this.http);
   readonly webhooks = new Webhooks(this.http);
   readonly images = new Images(this.http);

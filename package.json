@@ -1,6 +1,6 @@
 {
   "name": "@zapiack/node",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "The official Zapiack SDK for Node.js: email, SMS and push notifications from one client.",
   "license": "MIT",
   "author": "Zapiack <support@zapiack.com>",
